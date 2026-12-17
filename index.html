@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaporLingkungan</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f7f4;color:#26372c
+}
+header{
+ background:#176b45;color:white;
+ padding:25px 7%;display:flex;
+ justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:14px}
+nav{
+ background:white;padding:13px 7%;
+ display:flex;gap:10px;flex-wrap:wrap;
+ box-shadow:0 2px 8px #0000000a
+}
+button{
+ cursor:pointer;border:0;border-radius:8px;
+ padding:11px 17px;font-weight:bold
+}
+nav button{background:#e8f3eb;color:#176b45}
+nav button.active,.primary{background:#176b45;color:white}
+main{max-width:1050px;margin:25px auto;padding:0 16px}
+.panel{
+ background:white;padding:23px;border-radius:14px;
+ box-shadow:0 3px 15px #00000008;margin-bottom:20px
+}
+h2{margin-top:0}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #dce4de;
+ border-radius:8px;font-size:15px;background:white
+}
+textarea{min-height:110px;resize:vertical}
+.primary{width:100%;margin-top:18px}
+.hidden{display:none!important}
+.muted{font-size:13px;color:#819087}
+.report{
+ border:1px solid #e4eae5;border-radius:10px;
+ padding:17px;margin-top:13px
+}
+.report img{
+ max-width:100%;max-height:230px;
+ object-fit:cover;border-radius:8px;margin-top:10px
+}
+.status{
+ display:inline-block;padding:6px 11px;
+ border-radius:20px;font-size:12px;
+ background:#fff1d6;color:#986000;font-weight:bold
+}
+.status.Diproses{background:#e2efff;color:#145b9d}
+.status.Selesai{background:#ddf5e4;color:#176b45}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin:18px 0
+}
+.stat{
+ background:#f1f7f2;padding:16px;border-radius:10px
+}
+.stat strong{font-size:25px;display:block;color:#176b45}
+.report-actions{display:flex;gap:8px;margin-top:12px}
+.report-actions select{flex:1}
+.danger{background:#ffe8e8;color:#b42318}
+.success{color:#16834d}
+footer{text-align:center;color:#819087;padding:25px}
+@media(max-width:550px){
+ .stats{grid-template-columns:1fr}
+ header{padding:22px 18px}
+ .panel{padding:17px}
+ .report-actions{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <h1>🌿 LaporLingkungan</h1>
+  <p>Bersama menjaga lingkungan lebih bersih, aman, dan nyaman.</p>
+ </div>
+ <div>🏡 Peduli Lingkungan</div>
+</header>
+
+<nav>
+ <button class="active" onclick="page('form',this)">📝 Buat Laporan</button>
+ <button onclick="page('reports',this)">📋 Daftar Laporan</button>
+ <button onclick="page('admin',this)">🔐 Admin</button>
+</nav>
+
+<main>
+
+<!-- FORM LAPORAN -->
+<section id="form" class="panel">
+ <h2>📝 Sampaikan Pengaduan</h2>
+ <p class="muted">Laporkan permasalahan yang kamu temukan di lingkungan sekitar.</p>
+
+ <form id="reportForm">
+  <label>Nama Pelapor</label>
+  <input id="nama" required maxlength="100" placeholder="Masukkan nama">
+
+  <label>Nomor WhatsApp</label>
+  <input id="kontak" required maxlength="30" placeholder="08xxxxxxxxxx">
+
+  <label>Kategori Permasalahan</label>
+  <select id="kategori" required>
+   <option value="">Pilih kategori</option>
+   <option>Jalan Rusak</option>
+   <option>Sampah Menumpuk</option>
+   <option>Lampu Jalan Mati</option>
+   <option>Saluran Air Tersumbat</option>
+   <option>Banjir</option>
+   <option>Fasilitas Umum Rusak</option>
+   <option>Lainnya</option>
+  </select>
+
+  <label>Lokasi Kejadian</label>
+  <input id="lokasi" required maxlength="200" placeholder="Contoh: Jalan Melati RT 03">
+
+  <label>Deskripsi Permasalahan</label>
+  <textarea id="deskripsi" required maxlength="1500"
+  placeholder="Jelaskan permasalahan yang terjadi..."></textarea>
+
+  <label>Foto Bukti (opsional)</label>
+  <input id="foto" type="file" accept="image/*">
+
+  <button class="primary" id="submitBtn">Kirim Laporan</button>
+ </form>
+ <p id="message"></p>
+</section>
+
+<!-- DAFTAR LAPORAN -->
+<section id="reports" class="hidden">
+ <div class="panel">
+  <h2>📋 Laporan Masyarakat</h2>
+  <p class="muted">Lihat laporan yang telah disampaikan masyarakat.</p>
+  <div id="publicList"></div>
+ </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+ <div id="loginBox" class="panel">
+  <h2>🔐 Login Administrator</h2>
+  <label>Password Admin</label>
+  <input type="password" id="password" placeholder="Masukkan password">
+  <button class="primary" onclick="login()">Masuk</button>
+  <p id="loginMessage"></p>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+  <div class="panel">
+   <h2>📊 Dashboard Admin</h2>
+   <p class="muted">Kelola pengaduan masyarakat.</p>
+   <div class="stats">
+    <div class="stat">Total Laporan<strong id="total">0</strong></div>
+    <div class="stat">Diproses<strong id="processing">0</strong></div>
+    <div class="stat">Selesai<strong id="completed">0</strong></div>
+   </div>
+   <button class="danger" onclick="logout()">Keluar Admin</button>
+  </div>
+  <div class="panel">
+   <h2>Kelola Laporan</h2>
+   <div id="adminList"></div>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ © 2026 LaporLingkungan · Bersama Membangun Lingkungan
+</footer>
+
+<script>
+const ADMIN_PASSWORD = "admin12345";
+
+let reports = JSON.parse(localStorage.getItem("laporanLingkungan") || "[]");
+let isAdmin = false;
+
+function save(){
+ localStorage.setItem("laporanLingkungan",JSON.stringify(reports));
+}
+
+function page(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+
+ if(id==="reports") renderPublic();
+ if(id==="admin"){
+  if(isAdmin) showAdmin();
+ }
+}
+
+function readPhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file)return resolve("");
+  if(!file.type.startsWith("image/"))return reject(Error("File harus berupa gambar."));
+  if(file.size>2*1024*1024)return reject(Error("Foto maksimal 2 MB."));
+
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(Error("Foto gagal dibaca."));
+  reader.readAsDataURL(file);
+ });
+}
+
+document.getElementById("reportForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const btn=document.getElementById("submitBtn");
+ const msg=document.getElementById("message");
+
+ btn.disabled=true;
+ btn.textContent="Mengirim...";
+
+ try{
+  const photo=await readPhoto(document.getElementById("foto").files[0]);
+
+  const report={
+   id:"LL-"+Date.now(),
+   tanggal:new Date().toLocaleString("id-ID"),
+   nama:document.getElementById("nama").value.trim(),
+   kontak:document.getElementById("kontak").value.trim(),
+   kategori:document.getElementById("kategori").value,
+   lokasi:document.getElementById("lokasi").value.trim(),
+   deskripsi:document.getElementById("deskripsi").value.trim(),
+   foto:photo,
+   status:"Menunggu"
+  };
+
+  reports.unshift(report);
+  save();
+
+  this.reset();
+  msg.className="success";
+  msg.textContent="✓ Laporan berhasil dikirim! ID: "+report.id;
+
+ }catch(err){
+  msg.textContent=err.message;
+  msg.style.color="red";
+ }
+
+ btn.disabled=false;
+ btn.textContent="Kirim Laporan";
+});
+
+function createReportCard(r,admin=false){
+ const card=document.createElement("div");
+ card.className="report";
+
+ const title=document.createElement("h3");
+ title.textContent=r.kategori;
+
+ const status=document.createElement("span");
+ status.className="status "+r.status;
+ status.textContent=r.status;
+
+ const info=document.createElement("p");
+ info.textContent="ID: "+r.id+" | "+r.tanggal+
+ "\nLokasi: "+r.lokasi;
+
+ const desc=document.createElement("p");
+ desc.textContent=r.deskripsi;
+
+ card.append(title,status,info,desc);
+
+ if(admin){
+  const person=document.createElement("p");
+  person.textContent="Pelapor: "+r.nama+" | Kontak: "+r.kontak;
+  card.appendChild(person);
+ }
+
+ if(r.foto){
+  const img=document.createElement("img");
+  img.src=r.foto;
+  img.alt="Foto bukti";
+  card.appendChild(img);
+ }
+
+ if(admin){
+  const controls=document.createElement("div");
+  controls.className="report-actions";
+
+  const select=document.createElement("select");
+  ["Menunggu","Diproses","Selesai"].forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s;
+   option.textContent=s;
+   option.selected=s===r.status;
+   select.appendChild(option);
+  });
+
+  const update=document.createElement("button");
+  update.className="primary";
+  update.style.marginTop="0";
+  update.textContent="Simpan";
+
+  update.onclick=()=>{
+   r.status=select.value;
+   save();
+   showAdmin();
+  };
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Hapus";
+  del.onclick=()=>{
+   if(confirm("Hapus laporan ini?")){
+    reports=reports.filter(x=>x.id!==r.id);
+    save();
+    showAdmin();
+   }
+  };
+
+  controls.append(select,update,del);
+  card.appendChild(controls);
+ }
+
+ return card;
+}
+
+function renderPublic(){
+ const list=document.getElementById("publicList");
+ list.replaceChildren();
+
+ if(!reports.length){
+  list.textContent="Belum ada laporan.";
+  return;
+ }
+
+ reports.forEach(r=>list.appendChild(createReportCard(r)));
+}
+
+function login(){
+ const password=document.getElementById("password").value;
+
+ if(password===ADMIN_PASSWORD){
+  isAdmin=true;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  showAdmin();
+ }else{
+  document.getElementById("loginMessage").textContent="Password salah!";
+ }
+}
+
+function logout(){
+ isAdmin=false;
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("loginBox").classList.remove("hidden");
+ document.getElementById("password").value="";
+}
+
+function showAdmin(){
+ if(!isAdmin)return;
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+
+ document.getElementById("total").textContent=reports.length;
+ document.getElementById("processing").textContent=
+ reports.filter(r=>r.status==="Diproses").length;
+ document.getElementById("completed").textContent=
+ reports.filter(r=>r.status==="Selesai").length;
+
+ const list=document.getElementById("adminList");
+ list.replaceChildren();
+
+ if(!reports.length){
+  list.textContent="Belum ada laporan masuk.";
+  return;
+ }
+
+ reports.forEach(r=>list.appendChild(createReportCard(r,true)));
+}
+</script>
+
+</body>
+</html>
